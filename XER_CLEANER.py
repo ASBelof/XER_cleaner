@@ -5,10 +5,11 @@
     3. Сохранение xer в формате excel.
     4. Выбор таблиц для дальнейшего сохранения их в новый xer или excel
     
-    последнее сохранение - 29.04.2025
+    последнее сохранение - 04.07.2025
     
     ИДЕИ:
-        - доработать функции класса, чтобы они работали по структуре data2
+        - убрать из класса структуру data
+        - начать работать с вьювером
         
 '''
 
@@ -19,6 +20,10 @@ from tkinter import ttk
 from tkinter import filedialog
 import pandas as pd
 from pandas.io.excel import ExcelWriter
+
+# список таблиц, которые не будут обрабатываться
+not_need_tables = ['RISKTYPE', 'POBS']
+
 
 #************************
 # класс - НАЧАЛО
@@ -191,7 +196,7 @@ def select_file():
     # создание объекта
     global xer_file
     xer_file = open_file(filepath)
-    xer_file.selected_table_list = xer_file.table_list
+    xer_file.selected_table_list = [x for x in xer_file.table_list if x not in not_need_tables]
 
 # функция отвечающая за открытие xer
 # вызывается нажатием кнопки 'Выбрать файл' (btn2)
@@ -289,7 +294,7 @@ def insert_check_btn(text_area, list_of_tables):
                                    variable=var,
                                    command = None)
         check_btn_list.append(check_btn)
-        if table in ['RISKTYPE', 'POBS']:
+        if table in not_need_tables:
             check_btn.configure(state=tk.DISABLED, variable = var.set(0))
             check_btn_list.remove(check_btn)
         text_area.window_create('end', window=check_btn)
@@ -424,7 +429,7 @@ btn3 = tk.Button(
     command = clean_xer,
     bg = '#87651D',
     fg='white',
-    # width = 40,
+
     relief = tk.RAISED, bd = 0.5, font='arial'
     )
 
@@ -434,8 +439,9 @@ btn4 = tk.Button(
     command = xer_2_excel,
     bg = '#87651D',
     fg='white',
-    # width = 40,
-    relief = tk.RAISED, bd = 0.5, font='arial'
+
+    relief = tk.RAISED, bd = 0.5,
+    font=8
     )
 
 # виджет вывода текстовой информации
@@ -460,8 +466,10 @@ btn5 = tk.Button(
     command = select_tbl_window,
     bg = '#309054',
     fg='white',
-    width = 40,
-    relief = tk.RAISED, bd = 0.5
+
+    relief = tk.RAISED,
+    bd = 0.5,
+    font=('arial', 9)
     )
 
 e1.grid(column = 0, row = 0, sticky = tk.NSEW)
